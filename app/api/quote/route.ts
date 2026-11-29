@@ -1,0 +1,34 @@
+import { NextResponse } from "next/server";
+import { clientIp, tooMany } from "@/lib/rateLimit";
+import { addSubmission } from "@/lib/submissions";
+import { getGroup } from "@/lib/content";
+
+export async function POST(req: Request) {
+  if (tooMany("quote:" + clientIp(req), 5, 10 * 60 * 1000)) {
+    return NextResponse.json({ error: "Too many messages. Please try again later." }, { status: 429 });
+  }
+  const body = await req.json().catch(() => null);
+  // Honeypot: bots fill the hidden field. Pretend success, store nothing.
+  if (body?.website) return NextResponse.json({ ok: true });
+
+  const raw = Array.isArray(body?.fields) ? body.fields.slice(0, 20) : [];
+  const defs = getGroup("shared").quote.fields;
+  const fields = raw
+    .map((f: { label?: unknown; value?: unknown }) => ({
+      label: String(f?.label ?? "").slice(0, 100),
+      value: String(f?.value ?? "").trim().slice(0, 3000),
+    }))
+    .filter((f: { label: string }) => f.label);
+
+  for (const def of defs) {
+    const sent = fields.find((f: { label: string }) => f.label === def.label);
+    if (def.required && !sent?.value) {
+      return NextResponse.json({ error: `Please fill in “${def.label}”.` }, { status: 400 });
+    }
+  }
+  if (!fields.some((f: { value: string }) => f.value)) {
+    return NextResponse.json({ error: "Please fill in the form." }, { status: 400 });
+  }
+  addSubmission(fields);
+  return NextResponse.json({ ok: true });
+}

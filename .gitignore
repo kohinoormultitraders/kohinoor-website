@@ -1,0 +1,10 @@
+node_modules
+.next
+next-env.d.ts
+.env.local
+.env.example
+# CMS data written at runtime (back this folder up!)
+data/content.json
+data/submissions.json
+data/uploads/*
+!data/uploads/.gitkeep
