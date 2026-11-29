@@ -20,8 +20,10 @@ export function Footer({ site }: { site: SiteContent }) {
       <div className="ftr__in">
         <div className="ftr__top">
           <div className="ftr__brand">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={site.logo} alt={site.name} />
+            <SmartLink href="/" className="ftr__logo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={site.logo} alt={site.name} />
+            </SmartLink>
             <p>{f.description}</p>
             <span className="script">{f.tagline}</span>
           </div>

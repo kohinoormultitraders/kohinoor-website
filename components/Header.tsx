@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { SmartLink } from "./SmartLink";
 import type { SiteContent } from "@/lib/types";
@@ -8,6 +8,15 @@ import type { SiteContent } from "@/lib/types";
 export function Header({ site }: { site: SiteContent }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
+  // close the mobile menu after navigating, and on Escape
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <header className="hdr">
@@ -20,8 +29,9 @@ export function Header({ site }: { site: SiteContent }) {
         <button
           type="button"
           className="hdr__toggle"
-          aria-label="Menu"
+          aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
+          aria-controls="site-nav"
           onClick={() => setOpen((v) => !v)}
         >
           <span />
@@ -29,7 +39,11 @@ export function Header({ site }: { site: SiteContent }) {
           <span />
         </button>
 
-        <nav className={"hdr__nav" + (open ? " is-open" : "")} onClick={() => setOpen(false)}>
+        <nav
+          id="site-nav"
+          className={"hdr__nav" + (open ? " is-open" : "")}
+          onClick={() => setOpen(false)}
+        >
           {site.nav.map((item, i) => (
             <SmartLink
               key={i}
