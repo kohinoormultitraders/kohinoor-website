@@ -2,6 +2,14 @@ import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
 import { getGroup, isGroupId, resetGroup, saveGroup } from "@/lib/content";
 
+function dbError(e: unknown) {
+  console.error("[cms] database error:", e);
+  return NextResponse.json(
+    { error: "Could not reach the database. Check MONGODB_URI and that your IP is allowed in MongoDB Atlas." },
+    { status: 503 }
+  );
+}
+
 type Ctx = { params: Promise<{ group: string }> };
 
 async function guard(ctx: Ctx) {
@@ -14,7 +22,7 @@ async function guard(ctx: Ctx) {
 export async function GET(_req: Request, ctx: Ctx) {
   const g = await guard(ctx);
   if (g.error) return g.error;
-  return NextResponse.json(getGroup(g.group!));
+  return NextResponse.json(await getGroup(g.group!));
 }
 
 export async function PUT(req: Request, ctx: Ctx) {
@@ -24,13 +32,21 @@ export async function PUT(req: Request, ctx: Ctx) {
   if (!body || typeof body !== "object") {
     return NextResponse.json({ error: "Invalid data." }, { status: 400 });
   }
-  saveGroup(g.group!, body);
+  try {
+    await saveGroup(g.group!, body);
+  } catch (e) {
+    return dbError(e);
+  }
   return NextResponse.json({ ok: true });
 }
 
 export async function DELETE(_req: Request, ctx: Ctx) {
   const g = await guard(ctx);
   if (g.error) return g.error;
-  resetGroup(g.group!);
+  try {
+    await resetGroup(g.group!);
+  } catch (e) {
+    return dbError(e);
+  }
   return NextResponse.json({ ok: true });
 }

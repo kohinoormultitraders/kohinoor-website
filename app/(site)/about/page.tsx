@@ -12,13 +12,13 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata(): Metadata {
-  const { about } = getContent();
+export async function generateMetadata(): Promise<Metadata> {
+  const { about } = await getContent();
   return { title: about.seo.title, description: about.seo.description };
 }
 
-export default function AboutPage() {
-  const c = getContent();
+export default async function AboutPage() {
+  const c = await getContent();
   return (
     <>
       <AboutHero data={c.about} />

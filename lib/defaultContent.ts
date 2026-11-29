@@ -1,7 +1,7 @@
 import type { Content } from "./types";
 
 // Starting content, copied from the approved designs.
-// Anything saved in the admin panel (data/content.json) overrides this.
+// Anything saved in the admin panel (saved in MongoDB) overrides this.
 export const defaultContent: Content = {
   site: {
     name: "Kohinoor Charcoal",
@@ -112,18 +112,20 @@ export const defaultContent: Content = {
     },
     eyebrow: "Our products",
     title: "Made for the grill, the tandoor and the home.",
-    retail: {
-      label: "Retail",
-      title: "Kohinoor Charcoal, 2 kg",
-      text: "A convenient 2 kg package designed for everyday use, bringing Kohinoor Charcoal's quality and reliability closer to your home. Coming soon to your nearest Bhat-Bhateni Supermarket.",
-      image: "/images/bags-retail-pair.png",
-    },
-    bulk: {
-      label: "Bulk Supply",
-      title: "Restaurant supply",
-      text: "Ideal for restaurants, hotels and businesses requiring larger quantities. Our bulk charcoal supply offers a convenient solution for your regular business needs.",
-      image: "/images/bags-bulk.png",
-    },
+        items: [
+      {
+        label: "Retail",
+        title: "Kohinoor Charcoal, 2 kg",
+        text: "A convenient 2 kg package designed for everyday use, bringing Kohinoor Charcoal's quality and reliability closer to your home. Coming soon to your nearest Bhat-Bhateni Supermarket.",
+        image: "/images/bags-retail-pair.png",
+      },
+      {
+        label: "Bulk Supply",
+        title: "Restaurant supply",
+        text: "Ideal for restaurants, hotels and businesses requiring larger quantities. Our bulk charcoal supply offers a convenient solution for your regular business needs.",
+        image: "/images/bags-bulk.png",
+      },
+    ],
   },
 
   whereToBuy: {
@@ -134,19 +136,22 @@ export const defaultContent: Content = {
     },
     eyebrow: "Where to buy",
     title: "On the shelf, and at your kitchen door.",
-    retail: {
-      tag: "Retail",
-      title: "Kohinoor Charcoal - Coming soon to Bhat Bhateni Supermarket!",
-      text: "We are excited to announce that Kohinoor Charcoal will soon be available in a convenient 2 kg retail package at Bhat-Bhateni Supermarket. Crafted with a focus on quality and reliability, Kohinoor Charcoal is all set to bring you a dependable charcoal option for your everyday needs.\n\nStay tuned for our retail launch!",
-      image: "/images/bag-single.png",
-    },
-    bulk: {
-      tag: "Bulk Supply",
-      title: "Kohinoor Charcoal – Your trusted partner for bulk supply",
-      text: "Looking for a reliable charcoal supplier? Kohinoor Charcoal provides direct bulk supply to customers and businesses, with a focus on quality, consistency, and dependable service. For bulk orders and inquiries, contact us today!",
-      button: { label: "Contact Us", href: "/#quote" },
-      image: "/images/bags-bulk-cream.png",
-    },
+        items: [
+      {
+        tag: "Retail",
+        title: "Kohinoor Charcoal - Coming soon to Bhat Bhateni Supermarket!",
+        text: "We are excited to announce that Kohinoor Charcoal will soon be available in a convenient 2 kg retail package at Bhat-Bhateni Supermarket. Crafted with a focus on quality and reliability, Kohinoor Charcoal is all set to bring you a dependable charcoal option for your everyday needs.\n\nStay tuned for our retail launch!",
+        button: { label: "", href: "" },
+        image: "/images/bag-single.png",
+      },
+      {
+        tag: "Bulk Supply",
+        title: "Kohinoor Charcoal – Your trusted partner for bulk supply",
+        text: "Looking for a reliable charcoal supplier? Kohinoor Charcoal provides direct bulk supply to customers and businesses, with a focus on quality, consistency, and dependable service. For bulk orders and inquiries, contact us today!",
+        button: { label: "Contact Us", href: "/#quote" },
+        image: "/images/bags-bulk-cream.png",
+      },
+    ],
   },
 
   shared: {

@@ -4,6 +4,9 @@ import { QuoteForm } from "./QuoteForm";
 import { Bold, paragraphs } from "./Text";
 import { mapSrc } from "@/lib/content";
 import { telHref } from "@/lib/util";
+import { Fragment } from "react";
+import { Marquee } from "./Marquee";
+
 import type {
   AboutContent,
   HomeContent,
@@ -43,10 +46,12 @@ export function Hero({ data }: { data: HomeContent["hero"] }) {
 
 export function Stats({ items }: { items: string[] }) {
   return (
-    <div className="stats">
-      {items.map((s, i) => (
-        <span key={i}>{s}</span>
-      ))}
+        <div className="stats">
+      <Marquee seconds={Math.max(items.length * 7, 24)}>
+        {items.map((s, i) => (
+          <span key={i}>{s}</span>
+        ))}
+      </Marquee>
     </div>
   );
 }
@@ -76,16 +81,18 @@ export function Customers({ data }: { data: SharedContent["customers"] }) {
       <div className="rule-gold" />
       <section className="customers">
         <h2 className="display">{data.title}</h2>
-        <div className="customers__row">
-          {data.logos.map((l, i) =>
-            l.url ? (
-              <a key={i} href={l.url} target="_blank" rel="noopener noreferrer">
-                <img src={l.image} alt={l.name} />
-              </a>
-            ) : (
-              <img key={i} src={l.image} alt={l.name} />
-            )
-          )}
+                <div className="customers__row">
+          <Marquee seconds={Math.max(data.logos.length * 6, 24)}>
+            {data.logos.map((l, i) =>
+              l.url ? (
+                <a key={i} href={l.url} target="_blank" rel="noopener noreferrer">
+                  <img src={l.image} alt={l.name} />
+                </a>
+              ) : (
+                <img key={i} src={l.image} alt={l.name} />
+              )
+            )}
+          </Marquee>
         </div>
       </section>
     </>
@@ -104,29 +111,28 @@ export function ProductsSection({
       {showEyebrow && data.eyebrow ? <p className="eyebrow">{data.eyebrow}</p> : null}
       <h2 className="display xl">{data.title}</h2>
 
-      <div className="prow prow--first">
-        <div className="pcard">
-          <img src={data.retail.image} alt="" />
-        </div>
-        <div className="prow__text">
-          <p className="label">{data.retail.label}</p>
-          <h3 className="display h3">{data.retail.title}</h3>
-          <p className="body">{data.retail.text}</p>
-        </div>
-      </div>
-
-      <hr />
-
-      <div className="prow prow--rev">
-        <div className="prow__text">
-          <p className="label">{data.bulk.label}</p>
-          <h3 className="display h3">{data.bulk.title}</h3>
-          <p className="body">{data.bulk.text}</p>
-        </div>
-        <div className="pcard">
-          <img src={data.bulk.image} alt="" />
-        </div>
-      </div>
+            {data.items.map((p, i) => {
+        const rev = i % 2 === 1; // image on the right for every second product
+        const image = (
+          <div className="pcard">{p.image ? <img src={p.image} alt={p.title} /> : null}</div>
+        );
+        const text = (
+          <div className="prow__text">
+            {p.label ? <p className="label">{p.label}</p> : null}
+            <h3 className="display h3">{p.title}</h3>
+            <p className="body">{p.text}</p>
+          </div>
+        );
+        return (
+          <Fragment key={i}>
+            {i > 0 && <hr />}
+            <div className={"prow" + (i === 0 ? " prow--first" : "") + (rev ? " prow--rev" : "")}>
+              {rev ? text : image}
+              {rev ? image : text}
+            </div>
+          </Fragment>
+        );
+      })}
     </section>
   );
 }
@@ -164,35 +170,33 @@ export function BuySection({
       {showEyebrow && data.eyebrow ? <p className="eyebrow">{data.eyebrow}</p> : null}
       <h2 className="display">{data.title}</h2>
 
-      <div className="bcard bcard--retail">
-        <span className="pill display">{data.retail.tag}</span>
-        <div className="btext">
-          <h3 className="display h3">{data.retail.title}</h3>
-          {paragraphs(data.retail.text).map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-        </div>
-        <div className="bimg">
-          <img src={data.retail.image} alt="" />
-        </div>
-      </div>
-
-      <div className="bcard bcard--bulk">
-        <span className="pill display">{data.bulk.tag}</span>
-        <div className="bimg">
-          <img src={data.bulk.image} alt="" />
-        </div>
-        <div className="btext">
-          <h3 className="display h3">{data.bulk.title}</h3>
-          {paragraphs(data.bulk.text).map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-          <SmartLink href={data.bulk.button.href} className="btn">
-            {data.bulk.button.label}
-            <IconArrow />
-          </SmartLink>
-        </div>
-      </div>
+            {data.items.map((c, i) => {
+        const rev = i % 2 === 1; // image on the left for every second card
+        const text = (
+          <div className="btext">
+            <h3 className="display h3">{c.title}</h3>
+            {paragraphs(c.text).map((p, j) => (
+              <p key={j}>{p}</p>
+            ))}
+            {c.button?.label ? (
+              <SmartLink href={c.button.href} className="btn">
+                {c.button.label}
+                <IconArrow />
+              </SmartLink>
+            ) : null}
+          </div>
+        );
+        const image = (
+          <div className="bimg">{c.image ? <img src={c.image} alt={c.title} /> : null}</div>
+        );
+        return (
+          <div key={i} className={"bcard " + (rev ? "bcard--bulk" : "bcard--retail")}>
+            {c.tag ? <span className="pill display">{c.tag}</span> : null}
+            {rev ? image : text}
+            {rev ? text : image}
+          </div>
+        );
+      })}
     </section>
   );
 }

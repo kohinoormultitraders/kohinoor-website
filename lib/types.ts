@@ -78,22 +78,22 @@ export interface ProductsContent {
   seo: Seo;
   eyebrow: string;
   title: string;
-  retail: ProductRow;
-  bulk: ProductRow;
+  items: ProductRow[];
 }
 
 export interface WhereToBuyContent {
   seo: Seo;
   eyebrow: string;
   title: string;
-  retail: { tag: string; title: string; text: string; image: string };
-  bulk: {
-    tag: string;
-    title: string;
-    text: string;
-    button: Link;
-    image: string;
-  };
+  items: BuyCard[];
+}
+
+export interface BuyCard {
+  tag: string;
+  title: string;
+  text: string;
+  button: Link; // leave the text empty for no button
+  image: string;
 }
 
 export interface QuoteField {

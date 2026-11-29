@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   if (body?.website) return NextResponse.json({ ok: true });
 
   const raw = Array.isArray(body?.fields) ? body.fields.slice(0, 20) : [];
-  const defs = getGroup("shared").quote.fields;
+  const defs = (await getGroup("shared")).quote.fields;
   const fields = raw
     .map((f: { label?: unknown; value?: unknown }) => ({
       label: String(f?.label ?? "").slice(0, 100),
@@ -29,6 +29,11 @@ export async function POST(req: Request) {
   if (!fields.some((f: { value: string }) => f.value)) {
     return NextResponse.json({ error: "Please fill in the form." }, { status: 400 });
   }
-  addSubmission(fields);
+  try {
+    await addSubmission(fields);
+  } catch (e) {
+    console.error("[cms] could not store quote request:", e);
+    return NextResponse.json({ error: "Sorry, we could not send your message. Please call or email us." }, { status: 503 });
+  }
   return NextResponse.json({ ok: true });
 }

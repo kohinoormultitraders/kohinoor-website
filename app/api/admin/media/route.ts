@@ -1,23 +1,30 @@
-import fs from "node:fs";
-import path from "node:path";
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
-import { UPLOAD_DIR } from "@/lib/content";
-import { listBuiltin, listMedia, safeName } from "@/lib/media";
+import { listImages, deleteImage } from "@/lib/cloudinary";
+import { listBuiltin } from "@/lib/media";
 
 export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
-  return NextResponse.json({ uploads: listMedia(), builtin: listBuiltin() });
+  try {
+    return NextResponse.json({ uploads: await listImages(), builtin: listBuiltin() });
+  } catch (e) {
+    // Still let the picker show the original design images if Cloudinary is unreachable.
+    return NextResponse.json({
+      uploads: [],
+      builtin: listBuiltin(),
+      warning: e instanceof Error ? e.message : "Could not load uploads.",
+    });
+  }
 }
 
 export async function DELETE(req: Request) {
   if (!(await isAdmin())) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
-  const name = safeName(new URL(req.url).searchParams.get("name") || "");
-  if (!name) return NextResponse.json({ error: "Missing name." }, { status: 400 });
+  const id = new URL(req.url).searchParams.get("id") || "";
+  if (!id) return NextResponse.json({ error: "Missing id." }, { status: 400 });
   try {
-    fs.unlinkSync(path.join(UPLOAD_DIR, name));
-  } catch {
-    return NextResponse.json({ error: "File not found." }, { status: 404 });
+    await deleteImage(id);
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Delete failed." }, { status: 502 });
   }
   return NextResponse.json({ ok: true });
 }

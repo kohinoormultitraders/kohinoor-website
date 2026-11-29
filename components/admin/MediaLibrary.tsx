@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { uploadImage } from "./ImageField";
+import { optimizeUrl } from "@/lib/imageUrl";
 
-interface MediaFile { name: string; url: string; size: number; modified: string }
+interface MediaFile { id: string; name: string; url: string; size: number; modified: string }
 
 export function MediaLibrary() {
   const [files, setFiles] = useState<MediaFile[] | null>(null);
@@ -15,6 +16,7 @@ export function MediaLibrary() {
     const res = await fetch("/api/admin/media");
     const json = await res.json().catch(() => ({ uploads: [] }));
     setFiles(json.uploads || []);
+    setError(json.warning || "");
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -32,8 +34,9 @@ export function MediaLibrary() {
 
   async function remove(f: MediaFile) {
     if (!confirm(`Delete ${f.name}? Any place still using it will show a broken image.`)) return;
-    await fetch(`/api/admin/media?name=${encodeURIComponent(f.name)}`, { method: "DELETE" });
-    load();
+    const res = await fetch(`/api/admin/media?id=${encodeURIComponent(f.id)}`, { method: "DELETE" });
+    if (!res.ok) setError((await res.json().catch(() => ({}))).error || "Could not delete.");
+    else load();
   }
 
   return (
@@ -46,12 +49,12 @@ export function MediaLibrary() {
       {files && !files.length && <p className="adm-muted">No uploads yet.</p>}
       <div className="adm-grid adm-grid--lg">
         {files?.map((f) => (
-          <div className="adm-tile adm-tile--static" key={f.name}>
+          <div className="adm-tile adm-tile--static" key={f.id}>
             <img src={f.url} alt="" />
             <span title={f.name}>{f.name}</span>
             <small>{(f.size / 1024).toFixed(0)} KB</small>
             <div className="adm-row adm-row--tight">
-              <button className="adm-btn adm-btn--sm" onClick={() => navigator.clipboard?.writeText(f.url)}>Copy link</button>
+              <button className="adm-btn adm-btn--sm" onClick={() => navigator.clipboard?.writeText(optimizeUrl(f.url))}>Copy link</button>
               <button className="adm-btn adm-btn--sm adm-btn--danger" onClick={() => remove(f)}>Delete</button>
             </div>
           </div>

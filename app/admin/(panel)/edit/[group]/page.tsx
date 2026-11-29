@@ -16,7 +16,7 @@ export default async function EditPage({ params }: { params: Promise<{ group: st
       title={def.title}
       description={def.description}
       fields={def.fields}
-      initial={getGroup(group)}
+      initial={await getGroup(group)}
       viewUrl={groupPage[group] || "/"}
     />
   );

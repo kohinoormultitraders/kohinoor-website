@@ -1,11 +1,6 @@
-import fs from "node:fs";
-import path from "node:path";
 import { defaultContent } from "./defaultContent";
+import { dbConfigured, getDb } from "./db";
 import type { Content, GroupId } from "./types";
-
-export const DATA_DIR = path.join(process.cwd(), "data");
-export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
-const CONTENT_FILE = path.join(DATA_DIR, "content.json");
 
 export const GROUP_IDS: GroupId[] = [
   "site",
@@ -37,39 +32,77 @@ function merge<T>(base: T, saved: unknown): T {
   return base;
 }
 
-function readSaved(): Json {
+// Earlier versions stored Products and Where to buy as exactly two fixed items
+// ({ retail, bulk }). Carry those edits over into the new lists so nothing is lost.
+function migrate(id: string, data: unknown): unknown {
+  if (
+    (id === "products" || id === "whereToBuy") &&
+    isObject(data) &&
+    !("items" in data) &&
+    (isObject(data.retail) || isObject(data.bulk))
+  ) {
+    const { retail, bulk, ...rest } = data;
+    let items = [retail, bulk].filter(isObject);
+    if (id === "whereToBuy") {
+      items = items.map((c) => ({ button: { label: "", href: "" }, ...c }));
+    }
+    return { ...rest, items };
+  }
+  return data;
+}
+
+interface ContentDoc {
+  _id: string;
+  data: unknown;
+  updatedAt: Date;
+}
+
+async function collection() {
+  return (await getDb()).collection<ContentDoc>("content");
+}
+
+// Reads every edited group in one query. If the database is unreachable the public
+// site keeps working with the original design content instead of going down.
+async function readSaved(): Promise<Json> {
+  if (!dbConfigured()) return {};
   try {
-    const raw = fs.readFileSync(CONTENT_FILE, "utf8");
-    const parsed = JSON.parse(raw);
-    return isObject(parsed) ? parsed : {};
-  } catch {
+    const docs = await (await collection()).find({}).toArray();
+    const out: Json = {};
+    for (const d of docs) out[d._id] = migrate(d._id, d.data);
+    return out;
+  } catch (e) {
+    console.error("[cms] could not read content, showing defaults:", e);
     return {};
   }
 }
 
-export function getContent(): Content {
-  return merge(defaultContent, readSaved());
+export async function getContent(): Promise<Content> {
+  return merge(defaultContent, await readSaved());
 }
 
-export function getGroup<K extends GroupId>(id: K): Content[K] {
-  return getContent()[id];
+export async function getGroup<K extends GroupId>(id: K): Promise<Content[K]> {
+  if (!dbConfigured()) return defaultContent[id];
+  try {
+    const doc = await (await collection()).findOne({ _id: id });
+    return merge(defaultContent[id], migrate(id, doc?.data));
+  } catch (e) {
+    console.error("[cms] could not read content, showing defaults:", e);
+    return defaultContent[id];
+  }
 }
 
-export function saveGroup(id: GroupId, value: unknown) {
-  const saved = readSaved();
+export async function saveGroup(id: GroupId, value: unknown) {
   // Validate through merge so unknown keys are dropped and types stay sane.
-  saved[id] = merge(defaultContent[id], value);
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  const tmp = CONTENT_FILE + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(saved, null, 2));
-  fs.renameSync(tmp, CONTENT_FILE);
+  const data = merge(defaultContent[id], value);
+  await (await collection()).updateOne(
+    { _id: id },
+    { $set: { data, updatedAt: new Date() } },
+    { upsert: true }
+  );
 }
 
-export function resetGroup(id: GroupId) {
-  const saved = readSaved();
-  delete saved[id];
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(CONTENT_FILE, JSON.stringify(saved, null, 2));
+export async function resetGroup(id: GroupId) {
+  await (await collection()).deleteOne({ _id: id });
 }
 
 export function isGroupId(v: string): v is GroupId {

@@ -2,10 +2,9 @@ import Link from "next/link";
 import { schema } from "@/lib/schema";
 import { groupPage } from "@/lib/groupMeta";
 import { readSubmissions } from "@/lib/submissions";
-import { listMedia } from "@/lib/media";
 
-export default function Dashboard() {
-  const subs = readSubmissions();
+export default async function Dashboard() {
+  const subs = await readSubmissions().catch(() => []);
   const unread = subs.filter((s) => !s.read).length;
   return (
     <div className="adm-page">
@@ -25,7 +24,7 @@ export default function Dashboard() {
         ))}
         <Link href="/admin/media" className="adm-card">
           <h2>Images</h2>
-          <p>{listMedia().length} uploaded. Upload, preview and delete images.</p>
+          <p>Upload, preview and delete images (stored on Cloudinary).</p>
           <span className="adm-card__go">Open →</span>
         </Link>
         <Link href="/admin/enquiries" className="adm-card">

@@ -4,12 +4,12 @@ import { ProductsSection } from "@/components/Sections";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata(): Metadata {
-  const { products } = getContent();
+export async function generateMetadata(): Promise<Metadata> {
+  const { products } = await getContent();
   return { title: products.seo.title, description: products.seo.description };
 }
 
-export default function ProductsPage() {
-  const c = getContent();
+export default async function ProductsPage() {
+  const c = await getContent();
   return <ProductsSection data={c.products} showEyebrow={false} />;
 }

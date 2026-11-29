@@ -1,42 +1,47 @@
-import fs from "node:fs";
-import path from "node:path";
 import crypto from "node:crypto";
-import { DATA_DIR } from "./content";
+import { getDb } from "./db";
 import type { Submission } from "./types";
 
-const FILE = path.join(DATA_DIR, "submissions.json");
-
-export function readSubmissions(): Submission[] {
-  try {
-    const parsed = JSON.parse(fs.readFileSync(FILE, "utf8"));
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+interface SubmissionDoc {
+  _id: string;
+  createdAt: string;
+  read: boolean;
+  fields: { label: string; value: string }[];
 }
 
-function write(list: Submission[]) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  const tmp = FILE + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(list, null, 2));
-  fs.renameSync(tmp, FILE);
+async function collection() {
+  return (await getDb()).collection<SubmissionDoc>("submissions");
 }
 
-export function addSubmission(fields: { label: string; value: string }[]) {
-  const list = readSubmissions();
-  list.unshift({
-    id: crypto.randomUUID(),
+const toSubmission = (d: SubmissionDoc): Submission => ({
+  id: d._id,
+  createdAt: d.createdAt,
+  read: d.read,
+  fields: d.fields,
+});
+
+export async function readSubmissions(): Promise<Submission[]> {
+  const docs = await (await collection()).find({}).sort({ createdAt: -1 }).limit(500).toArray();
+  return docs.map(toSubmission);
+}
+
+export async function countUnread(): Promise<number> {
+  return (await collection()).countDocuments({ read: false });
+}
+
+export async function addSubmission(fields: { label: string; value: string }[]) {
+  await (await collection()).insertOne({
+    _id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
     read: false,
     fields,
   });
-  write(list.slice(0, 2000));
 }
 
-export function setRead(id: string, read: boolean) {
-  write(readSubmissions().map((s) => (s.id === id ? { ...s, read } : s)));
+export async function setRead(id: string, read: boolean) {
+  await (await collection()).updateOne({ _id: id }, { $set: { read } });
 }
 
-export function removeSubmission(id: string) {
-  write(readSubmissions().filter((s) => s.id !== id));
+export async function removeSubmission(id: string) {
+  await (await collection()).deleteOne({ _id: id });
 }

@@ -37,17 +37,19 @@ const link = (key: string, label: string): Field => ({
   ],
 });
 
-const productRow = (key: string, label: string): Field => ({
-  type: "group",
-  key,
-  label,
+const productList: Field = {
+  type: "list",
+  key: "items",
+  label: "Products",
+  itemLabel: "Product",
+  help: "Shown in this order on the Products page and the Home page. Images alternate left / right automatically.",
   fields: [
     { type: "text", key: "label", label: "Small label (gold)" },
     { type: "text", key: "title", label: "Heading" },
     { type: "textarea", key: "text", label: "Text", rows: 4 },
     { type: "image", key: "image", label: "Image" },
   ],
-});
+};
 
 export const schema: GroupSchema[] = [
   {
@@ -212,8 +214,7 @@ export const schema: GroupSchema[] = [
       seo,
       { type: "text", key: "eyebrow", label: "Small label (Home page only)" },
       { type: "text", key: "title", label: "Big heading" },
-      productRow("retail", "Retail product"),
-      productRow("bulk", "Bulk product"),
+      productList,
     ],
   },
   {
@@ -235,15 +236,17 @@ export const schema: GroupSchema[] = [
           { type: "image", key: "image", label: "Image" },
         ],
       },
-      {
-        type: "group",
-        key: "bulk",
-        label: "Bulk supply card",
+            {
+        type: "list",
+        key: "items",
+        label: "Cards",
+        itemLabel: "Card",
+        help: "Shown in this order on the Where to buy page and the Home page. Layout alternates automatically.",
         fields: [
-          { type: "text", key: "tag", label: "Tag" },
+          { type: "text", key: "tag", label: "Tag (gold pill)" },
           { type: "text", key: "title", label: "Heading" },
-          { type: "textarea", key: "text", label: "Text", rows: 6 },
-          link("button", "Button"),
+          { type: "textarea", key: "text", label: "Text", rows: 6, help: "Leave a blank line to start a new paragraph." },
+          link("button", "Button (leave the text empty for no button)"),
           { type: "image", key: "image", label: "Image" },
         ],
       },

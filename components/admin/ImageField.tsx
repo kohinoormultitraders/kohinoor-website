@@ -1,16 +1,31 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { optimizeUrl } from "@/lib/imageUrl";
 
-interface MediaFile { name: string; url: string; size: number }
+interface MediaFile { name: string; url: string }
 
+const MAX_BYTES = 8 * 1024 * 1024;
+
+// Uploads straight from the browser to Cloudinary using a signature from our server,
+// so the image never passes through Vercel (no 4.5 MB request limit).
 export async function uploadImage(file: File): Promise<string> {
+  if (file.size > MAX_BYTES) throw new Error("Image is larger than 8 MB.");
+  const signRes = await fetch("/api/admin/upload/sign", { method: "POST" });
+  const sig = await signRes.json().catch(() => ({}));
+  if (!signRes.ok) throw new Error(sig.error || "Could not start the upload.");
+
   const body = new FormData();
   body.append("file", file);
-  const res = await fetch("/api/admin/upload", { method: "POST", body });
+  body.append("api_key", sig.apiKey);
+  body.append("timestamp", String(sig.timestamp));
+  body.append("folder", sig.folder);
+  body.append("allowed_formats", sig.allowed_formats);
+  body.append("signature", sig.signature);
+  const res = await fetch(sig.uploadUrl, { method: "POST", body });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json.error || "Upload failed.");
-  return json.url as string;
+  if (!res.ok) throw new Error(json?.error?.message || "Upload failed.");
+  return optimizeUrl(json.secure_url as string);
 }
 
 export function ImageField({
@@ -49,7 +64,7 @@ export function ImageField({
           className="adm-input"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="/uploads/… or https://…"
+          placeholder="https://… or /images/…"
         />
         <div className="adm-row">
           <input
@@ -81,7 +96,7 @@ export function ImageField({
 }
 
 function Picker({ onPick, onClose }: { onPick: (url: string) => void; onClose: () => void }) {
-  const [data, setData] = useState<{ uploads: MediaFile[]; builtin: MediaFile[] } | null>(null);
+  const [data, setData] = useState<{ uploads: MediaFile[]; builtin: MediaFile[]; warning?: string } | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/media")
@@ -93,7 +108,7 @@ function Picker({ onPick, onClose }: { onPick: (url: string) => void; onClose: (
   const grid = (files: MediaFile[]) => (
     <div className="adm-grid">
       {files.map((f) => (
-        <button type="button" key={f.url} className="adm-tile" onClick={() => onPick(f.url)} title={f.name}>
+        <button type="button" key={f.url} className="adm-tile" onClick={() => onPick(optimizeUrl(f.url))} title={f.name}>
           <img src={f.url} alt="" />
           <span>{f.name}</span>
         </button>
@@ -111,6 +126,7 @@ function Picker({ onPick, onClose }: { onPick: (url: string) => void; onClose: (
         {!data && <p className="adm-muted">Loading…</p>}
         {data && (
           <>
+            {data.warning && <p className="adm-alert">{data.warning}</p>}
             <h4 className="adm-h4">Your uploads</h4>
             {data.uploads.length ? grid(data.uploads) : <p className="adm-muted">Nothing uploaded yet.</p>}
             <h4 className="adm-h4">From the original design</h4>
