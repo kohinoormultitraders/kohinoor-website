@@ -242,8 +242,6 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .btext p + p { margin-top: 2rem; }
 .btext .btn { margin-top: 3.6rem; align-self: flex-start; }
 .bcard + .bcard--retail { margin-top: 12.2rem; }
-.bcard--bulk .btext { align-self: stretch; }
-.bcard--bulk .btext .btn { margin-top: auto; align-self: flex-start; }
 
 /* ---------- quote ---------- */
 .quote { background: #000; color: #fff; padding: 13rem 4.4rem 8.3rem 6.2rem; display: grid; grid-template-columns: minmax(0, 703fr) minmax(0, 631fr); }
