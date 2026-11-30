@@ -321,7 +321,16 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .ftr__social { display: flex; gap: 1.2rem; }
 .ftr__social a, .ftr__social span { display: block; width: 4rem; height: 4rem; }
 .ftr__social svg { width: 100%; height: 100%; }
-
+/* Footer social icons */
+.ftr__social a { transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.25s ease; }
+.ftr__social svg > rect:first-child { transition: fill 0.25s ease; }
+.ftr__social a:hover { transform: translateY(-0.4rem) scale(1.12) rotate(-4deg); filter: drop-shadow(0 0.5rem 0.8rem rgba(229, 173, 55, 0.55)); }
+.ftr__social a:hover svg > rect:first-child { fill: var(--gold); }
+.ftr__social a:active { transform: scale(0.95); }
+.ftr__social a:focus-visible { outline: 0.3rem solid var(--gold); outline-offset: 0.3rem; border-radius: 0.9rem; }
+@media (prefers-reduced-motion: reduce) {
+  .ftr__social a, .ftr__social svg > rect:first-child { transition: none; }
+}
 /* ---------- small laptops / tablets in landscape ---------- */
 @media (max-width: 1100px) and (min-width: 861px) {
   .ftr li { white-space: normal; }
