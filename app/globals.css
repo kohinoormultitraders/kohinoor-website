@@ -119,18 +119,21 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .hdr__toggle { display: none; }
 
 /* ---------- hero ---------- */
-.hero { position: relative; height: 85.7rem; background: #000; overflow: hidden; }
+/* The hero plus the gold strip under it fill exactly one screen below the sticky header
+   (header 8.5rem + 0.5rem border, strip 7.7rem). It never gets shorter than its content. */
+.hero { --above-fold: 16.7rem; position: relative; display: flex; align-items: center; height: max(70rem, calc(100vh - var(--above-fold))); height: max(70rem, calc(100svh - var(--above-fold))); background: #000; overflow: hidden; }
 /* Placed as in the design: the picture starts below the top of the hero
    (black above it) and the bag's centre sits 74% across the content container. */
 .hero__bg {
-  position: absolute; top: 11.7rem; height: 80.8rem; width: auto; max-width: none;
-  left: calc(max(0px, (100% - var(--container)) / 2) + min(100%, var(--container)) * 0.74 - 75.75rem);
+  /* grows with the hero: always 11.7rem of black above it, base running just past the strip as in the design */
+  position: absolute; bottom: -6.8rem; height: calc(100% - 4.9rem); width: auto; max-width: none;
+  left: calc(max(0px, (100% - var(--container)) / 2) + min(100%, var(--container)) * 0.74); translate: -50% 0;
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 12%);
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(to right, transparent 0, #000 22%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 12%);
   mask-composite: intersect;
 }
-.hero__body { position: relative; max-width: var(--container); margin: 0 auto; padding: 14.6rem 0 0 5.2rem; }
+.hero__body { position: relative; width: 100%; max-width: var(--container); margin: 0 auto; padding: 5rem 0 0 5.2rem; }
 .hero__col { width: 64.1rem; color: #fff; }
 .hero__pill {
   display: inline-flex; align-items: center; height: 7.1rem; padding: 0 2.2rem;
@@ -386,11 +389,12 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 
   /* phone order: pill, title, picture, description, buttons.
      The wrappers use display: contents so their children can be ordered with the picture. */
-  .hero { height: auto; min-height: 0; display: flex; flex-direction: column; padding: 3.2rem 1.6rem 4rem; }
+  /* phone: header 6.4rem + 0.5rem border, strip 5.2rem */
+  .hero { --above-fold: 12.1rem; height: auto; min-height: calc(100vh - var(--above-fold)); min-height: calc(100svh - var(--above-fold)); display: flex; flex-direction: column; justify-content: center; align-items: stretch; padding: 3.2rem 1.6rem 4rem; }
   .hero__body, .hero__col { display: contents; }
   .hero__pill { order: 1; align-self: flex-start; height: 4.6rem; font-size: 1.8rem; padding: 0 1.6rem; }
   .hero h1 { order: 2; font-size: 8.6rem; line-height: 9.2rem; }
-  .hero__bg { order: 3; position: relative; top: 0; left: 0; width: calc(100% + 3.2rem); max-width: none; height: 30rem; margin: 0.8rem -1.6rem 0; object-fit: cover; object-position: center;
+  .hero__bg { order: 3; position: relative; top: 0; left: 0; bottom: auto; translate: none; width: calc(100% + 3.2rem); max-width: none; height: 30rem; margin: 0.8rem -1.6rem 0; object-fit: cover; object-position: center;
     -webkit-mask-composite: source-over; mask-composite: add;
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 80%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 80%, transparent 100%); }
   .hero__text { order: 4; margin-top: 0.8rem; font-size: 1.8rem; line-height: 2.6rem; }
