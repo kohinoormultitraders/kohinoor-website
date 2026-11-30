@@ -146,10 +146,11 @@ export function UsesSection({ data }: { data: SharedContent["uses"] }) {
         <div className="uses__frames">
           {data.items.map((it, i) => (
             <div className="frame" key={i}>
+              {/* photo and label share one slanted clip, so the label follows the diagonal */}
               <div className="frame__clip">
                 <img src={it.image} alt={it.label} />
+                <div className="frame__label display">{it.label}</div>
               </div>
-              <div className="frame__label display">{it.label}</div>
             </div>
           ))}
         </div>

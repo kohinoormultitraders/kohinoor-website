@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { clientIp, tooMany } from "@/lib/rateLimit";
 import { addSubmission } from "@/lib/submissions";
 import { getGroup } from "@/lib/content";
+import { sendQuoteEmail } from "@/lib/mail";
 
 export async function POST(req: Request) {
   if (tooMany("quote:" + clientIp(req), 5, 10 * 60 * 1000)) {
@@ -35,5 +36,13 @@ export async function POST(req: Request) {
     console.error("[cms] could not store quote request:", e);
     return NextResponse.json({ error: "Sorry, we could not send your message. Please call or email us." }, { status: 503 });
   }
+    // Email the owner. Best effort: it never fails the form (the request is already saved).
+  // Awaited on purpose: serverless hosts can stop the function right after the response.
+  await sendQuoteEmail({
+    fields,
+    defs,
+    fallbackTo: (await getGroup("site")).contact.email,
+    adminUrl: new URL("/admin/enquiries", req.url).toString(),
+  });
   return NextResponse.json({ ok: true });
 }
