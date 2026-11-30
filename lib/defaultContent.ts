@@ -40,7 +40,7 @@ export const defaultContent: Content = {
 
   home: {
     seo: {
-      title: "Kohinoor Charcoal — Your fire, our fuel",
+      title: "Kohinoor Charcoal - Your fire, our fuel",
       description:
         "Premium charcoal with high heat value and a clean, low-ash burn. Made in Nepal for restaurant kitchens and family tables.",
     },
