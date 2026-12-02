@@ -51,6 +51,31 @@ export function IconInstagram() {
     </svg>
   );
 }
+export function IconLinkedin() {
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="7" fill="#d8ddc2" />
+      <rect x="9" y="16" width="4.6" height="15" fill={cream} />
+      <circle cx="11.3" cy="11.3" r="2.7" fill={cream} />
+      <path
+        fill={cream}
+        d="M17.5 16h4.4v2.1c.7-1.3 2.3-2.4 4.6-2.4 4.5 0 5.5 2.9 5.5 6.8V31h-4.6v-7.3c0-1.7 0-3.9-2.4-3.9s-2.8 1.8-2.8 3.8V31h-4.7V16Z"
+      />
+    </svg>
+  );
+}
+
+export function IconTiktok() {
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="9" fill="#d8ddc2" />
+      <path
+        fill={cream}
+        d="M22.2 8h3.7c.2 2.6 1.9 4.6 4.6 4.9v3.8c-1.7 0-3.3-.5-4.6-1.4v7.1c0 4-3.1 7.1-7 7.1s-6.9-3-6.9-6.8c0-4.1 3.5-7.2 7.7-6.8v3.9c-2-.4-3.8.9-3.8 2.9 0 1.6 1.2 2.9 3 2.9 1.8 0 3-1.3 3-3.1V8Z"
+      />
+    </svg>
+  );
+}
 
 export function IconArrow() {
   return (

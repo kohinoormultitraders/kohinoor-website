@@ -27,6 +27,8 @@ export interface SiteContent {
     credit: string;
     facebook: string;
     instagram: string;
+    linkedin: string;
+    tiktok: string;
   };
 }
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { SmartLink } from "./SmartLink";
-import { IconFacebook, IconInstagram } from "./Icons";
+import { IconFacebook, IconInstagram, IconLinkedin, IconTiktok } from "./Icons";
 import type { SiteContent } from "@/lib/types";
 
 function Social({ href, children, label }: { href: string; children: ReactNode; label: string }) {
@@ -60,6 +60,12 @@ export function Footer({ site }: { site: SiteContent }) {
             </Social>
             <Social href={f.instagram} label="Instagram">
               <IconInstagram />
+            </Social>
+            <Social href={f.linkedin} label="LinkedIn">
+              <IconLinkedin />
+            </Social>
+            <Social href={f.tiktok} label="TikTok">
+              <IconTiktok />
             </Social>
           </div>
         </div>

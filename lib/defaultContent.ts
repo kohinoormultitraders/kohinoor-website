@@ -35,6 +35,8 @@ export const defaultContent: Content = {
       credit: "Designed & Developed by: Aman Designs",
       facebook: "",
       instagram: "",
+      linkedin: "",
+      tiktok: "",
     },
   },
 

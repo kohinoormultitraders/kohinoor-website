@@ -104,6 +104,8 @@ export const schema: GroupSchema[] = [
           { type: "text", key: "credit", label: "Credit line" },
           { type: "url", key: "facebook", label: "Facebook link", help: "Leave empty to keep the icon unlinked." },
           { type: "url", key: "instagram", label: "Instagram link" },
+          { type: "url", key: "linkedin", label: "LinkedIn link" },
+          { type: "url", key: "tiktok", label: "TikTok link" },
         ],
       },
     ],
